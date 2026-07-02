@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enterprise Popup Engine & Visualizer</title>
+    <!-- Modern Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div id="dashboard-app" class="dashboard-layout">
+      <!-- Left Navigation Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <span class="brand-icon">⚡</span>
+          <div class="brand-details">
+            <h1>PopupPulse</h1>
+            <span class="brand-sub">Popup Engine Core</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-tab="dashboard">
+            <span class="nav-icon">📊</span> Dashboard & Stats
+          </button>
+          <button class="nav-item" data-tab="templates">
+            <span class="nav-icon">🎨</span> Template Gallery
+          </button>
+          <button class="nav-item" data-tab="customizer">
+            <span class="nav-icon">⚙️</span> Visual Builder
+          </button>
+          <button class="nav-item" data-tab="json-editor">
+            <span class="nav-icon">📝</span> JSON Config Editor
+          </button>
+          <button class="nav-item" data-tab="ab-testing">
+            <span class="nav-icon">🧪</span> A/B Split Testing
+          </button>
+          <button class="nav-item" data-tab="documentation">
+            <span class="nav-icon">📖</span> API & Docs
+          </button>
+        </nav>
+
+        <!-- Simulation quick-bar -->
+        <div class="sidebar-simulator">
+          <h3>⚡ Simulation Sandbox</h3>
+          <div class="sim-actions">
+            <button id="sim-exit-intent" class="sim-btn">
+              🎯 Simulate Exit Intent
+            </button>
+            <button id="sim-scroll-30" class="sim-btn">
+              📜 Scroll to 30%
+            </button>
+            <button id="sim-inactivity-5" class="sim-btn">
+              ⏳ Inactivity (5s)
+            </button>
+            <button id="sim-clear-frequency" class="sim-btn sim-danger">
+              🗑️ Clear Local Limits
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulated user toggle -->
+        <div class="user-simulator-box">
+          <h3>👤 User Profile Simulate</h3>
+          <div class="sim-row">
+            <label for="user-logged-in">Logged In:</label>
+            <input type="checkbox" id="user-logged-in">
+          </div>
+          <div class="sim-row">
+            <label for="user-role-select">User Role:</label>
+            <select id="user-role-select">
+              <option value="guest">Guest</option>
+              <option value="member">Member</option>
+              <option value="admin">Administrator</option>
+            </select>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Body Container -->
+      <main class="main-content">
+        <!-- Top bar with active state and logs trigger -->
+        <header class="top-bar">
+          <div class="header-title">
+            <h2 id="current-section-title">Dashboard & Analytics</h2>
+            <p id="current-section-desc">Real-time performance and conversion metrics for active campaigns.</p>
+          </div>
+          
+          <div class="header-actions">
+            <div class="queue-status-indicator">
+              Queue: <span id="queue-count">0</span> popups
+            </div>
+            <button id="toggle-console-btn" class="console-trigger">
+              🐚 System Console (<span id="unread-logs">0</span>)
+            </button>
+          </div>
+        </header>
+
+        <div class="content-viewport">
+          <!-- 1. DASHBOARD VIEW -->
+          <section id="view-dashboard" class="tab-panel active">
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-header">
+                  <span>Views</span>
+                  <span class="stat-icon">👁️</span>
+                </div>
+                <div class="stat-value" id="stat-views">0</div>
+                <div class="stat-desc">Total impressions registered</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-header">
+                  <span>Clicks</span>
+                  <span class="stat-icon">🖱️</span>
+                </div>
+                <div class="stat-value" id="stat-clicks">0</div>
+                <div class="stat-desc">CTA & Secondary clicks</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-header">
+                  <span>Conversions</span>
+                  <span class="stat-icon">🎯</span>
+                </div>
+                <div class="stat-value" id="stat-conversions">0</div>
+                <div class="stat-desc">Coupons claimed & signups</div>
+              </div>
+              <div class="stat-card accent">
+                <div class="stat-header">
+                  <span>Conversion Rate</span>
+                  <span class="stat-icon">📈</span>
+                </div>
+                <div class="stat-value" id="stat-cr">0%</div>
+                <div class="stat-desc">Performance average</div>
+              </div>
+            </div>
+
+            <!-- Visualization row -->
+            <div class="dashboard-charts-row">
+              <div class="dashboard-chart-card">
+                <h3>📊 Conversion Funnel</h3>
+                <div class="funnel-container" id="funnel-chart">
+                  <!-- Generated by JS -->
+                  <div style="text-align: center; color: var(--text-muted); padding: 40px;">No analytics recorded yet. Click simulation tools or trigger popups to begin tracking.</div>
+                </div>
+              </div>
+
+              <div class="dashboard-chart-card">
+                <h3>🏷️ Active Placements & Engine Status</h3>
+                <div class="status-list">
+                  <div class="status-item">
+                    <span>Engine Initialized</span>
+                    <span class="badge badge-success">Active</span>
+                  </div>
+                  <div class="status-item">
+                    <span>A/B Testing Engine</span>
+                    <span class="badge badge-success">Ready</span>
+                  </div>
+                  <div class="status-item">
+                    <span>Frequency Limits</span>
+                    <span class="badge badge-info" id="status-freq-limits">Cleared</span>
+                  </div>
+                  <div class="status-item">
+                    <span>Current Active Overlay</span>
+                    <span id="status-active-overlay" class="text-highlight">None</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Quick actions demo links -->
+            <div class="quick-test-section">
+              <h3>🚀 One-Click Template Quick Trigger</h3>
+              <p>Immediately inject and show default marketing setups in the workspace.</p>
+              <div class="quick-btns-grid">
+                <button class="quick-trigger-btn" data-preset="minimal-bar">Minimal Bar (Discount Code)</button>
+                <button class="quick-trigger-btn" data-preset="newsletter-modal">Newsletter Signup Modal</button>
+                <button class="quick-trigger-btn" data-preset="coupon-center">Coupon Code Dialog</button>
+                <button class="quick-trigger-btn" data-preset="urgency-timer">Urgency Stock Warning</button>
+                <button class="quick-trigger-btn" data-preset="social-proof-toast">Social Proof Toast</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. TEMPLATES VIEW -->
+          <section id="view-templates" class="tab-panel">
+            <p class="section-intro">Select a marketing template to load its layout and configuration directly. You can test each design instantly.</p>
+            <div class="templates-grid">
+              <!-- Template Card 1 -->
+              <div class="template-card" data-template="bar">
+                <div class="template-icon">📢</div>
+                <h3>1. Minimal Announcement Bar</h3>
+                <p>Top fixed-height banner. Perfect for site-wide discount codes, shipping notifications, and urgent CTAs.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Template Card 2 -->
+              <div class="template-card" data-template="modal">
+                <div class="template-icon">🔳</div>
+                <h3>2. Centered Modal Offer</h3>
+                <p>High-conversion centered lightbox modal. Embeds headlines, discount badges, descriptions, and countdowns.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Template Card 3 -->
+              <div class="template-card" data-template="toast">
+                <div class="template-icon">🔔</div>
+                <h3>3. Bottom Right Toast</h3>
+                <p>Small, non-intrusive floating toast. Slides up on bottom right to notify about notices, feature launches, or shipping.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Template Card 4 -->
+              <div class="template-card" data-template="sidebar">
+                <div class="template-icon">➡️</div>
+                <h3>4. Slide-In Sidebar</h3>
+                <p>Slides in from the right edge, taking full height. Excellent for benefit lists, interactive signup guides, or cart reminders.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Template Card 5 -->
+              <div class="template-card" data-template="fullscreen">
+                <div class="template-icon">📺</div>
+                <h3>5. Fullscreen Promotion</h3>
+                <p>Full screen dark overlay. High-impact design with large hero images, huge CTAs, and a countdown for ultimate urgency.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Template Card 6 -->
+              <div class="template-card" data-template="card">
+                <div class="template-icon">🫧</div>
+                <h3>6. Floating Card</h3>
+                <p>Elegant card with modern glassmorphism blur and shadow. Drifts up with floating micro-animations.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Template Card 7 -->
+              <div class="template-card" data-template="coupon">
+                <div class="template-icon">✂️</div>
+                <h3>7. Coupon Code Dialog</h3>
+                <p>Dashed-border coupon code block with a one-click copy button, animation success state, and scarcity count.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Template Card 8 -->
+              <div class="template-card" data-template="newsletter">
+                <div class="template-icon">✉️</div>
+                <h3>8. Newsletter Subscription</h3>
+                <p>Includes an email validation input field, subscriber benefit lists, custom action, and inline success animation.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Template Card 9 -->
+              <div class="template-card" data-template="urgency">
+                <div class="template-icon">⏳</div>
+                <h3>9. Urgency Stock Popup</h3>
+                <p>Utilizes live ticking countdowns, low stock badges, animated pulsing bars, and attention-grabbing warning highlights.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Template Card 10 -->
+              <div class="template-card" data-template="social-proof">
+                <div class="template-icon">👥</div>
+                <h3>10. Social Proof Notification</h3>
+                <p>Fades in briefly showing recent purchases. Features animated customer avatars to build immediate buyer trust.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. VISUAL CUSTOMIZER VIEW -->
+          <section id="view-customizer" class="tab-panel">
+            <div class="customizer-grid">
+              <div class="customizer-form-card">
+                <h3>🎨 Configure Popup Style & Settings</h3>
+                
+                <form id="customizer-form">
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="cust-type">Layout Template</label>
+                      <select id="cust-type">
+                        <option value="modal">Centered Modal</option>
+                        <option value="bar">Announcement Bar</option>
+                        <option value="toast">Bottom Right Toast</option>
+                        <option value="sidebar">Slide-in Sidebar</option>
+                        <option value="fullscreen">Fullscreen Promotion</option>
+                        <option value="card">Floating Glass Card</option>
+                        <option value="coupon">Coupon Modal</option>
+                        <option value="newsletter">Newsletter Form</option>
+                        <option value="urgency">Urgency / Stock Indicator</option>
+                        <option value="social-proof">Social Proof Toast</option>
+                      </select>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="cust-theme">Visual Theme</label>
+                      <select id="cust-theme">
+                        <option value="modern">Modern (Purple/White)</option>
+                        <option value="minimal">Minimal (Monochrome)</option>
+                        <option value="luxury">Luxury (Gold/Serif)</option>
+                        <option value="dark">Dark Theme (Midnight)</option>
+                        <option value="light">Light Theme (Crisp)</option>
+                        <option value="neon">Neon Lights (Glowing)</option>
+                        <option value="glassmorphism">Glassmorphism (Blur)</option>
+                        <option value="corporate">Corporate (Solid Blue)</option>
+                        <option value="holiday">Holiday Season (Warm Red)</option>
+                        <option value="black-friday">Black Friday (Bold Yellow)</option>
+                        <option value="cyber-monday">Cyber Monday (Matrix Green)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="cust-animation">Entrance Animation</label>
+                      <select id="cust-animation">
+                        <option value="scale">Scale Up</option>
+                        <option value="fade">Simple Fade</option>
+                        <option value="slide">Slide In</option>
+                        <option value="bounce">Elastic Bounce</option>
+                        <option value="spring">Spring Pop</option>
+                        <option value="blur-in">Soft Blur-In</option>
+                        <option value="slide-up">Slide Up</option>
+                        <option value="slide-down">Slide Down</option>
+                        <option value="fade-zoom">Fade & Zoom</option>
+                      </select>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="cust-position">Default Position</label>
+                      <select id="cust-position">
+                        <option value="center">Center Modal</option>
+                        <option value="top">Top Header</option>
+                        <option value="bottom-right">Bottom Right</option>
+                        <option value="bottom-left">Bottom Left</option>
+                        <option value="right">Right Slide-Out</option>
+                        <option value="left">Left Slide-Out</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="cust-title">Headline Text</label>
+                    <input type="text" id="cust-title" value="Claim Your Special 20% Discount">
+                  </div>
+
+                  <div class="form-group">
+                    <label for="cust-subtitle">Description / Subtitle</label>
+                    <textarea id="cust-subtitle" rows="2">Sign up for updates today and receive a 20% discount code directly in your inbox.</textarea>
+                  </div>
+
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="cust-badge">Badge Label (Optional)</label>
+                      <input type="text" id="cust-badge" value="Limited Offer">
+                    </div>
+                    <div class="form-group">
+                      <label for="cust-width">Max Width (e.g. 500px)</label>
+                      <input type="text" id="cust-width" value="480px">
+                    </div>
+                  </div>
+
+                  <div class="form-row-3">
+                    <div class="form-group">
+                      <label for="cust-auto-show">Show After (s)</label>
+                      <input type="number" id="cust-auto-show" value="1" min="0">
+                    </div>
+                    <div class="form-group">
+                      <label for="cust-auto-close">Auto Close (s)</label>
+                      <input type="number" id="cust-auto-close" value="0" min="0" placeholder="0 = Never">
+                    </div>
+                    <div class="form-group">
+                      <label for="cust-close-delay">Close Button Delay (s)</label>
+                      <input type="number" id="cust-close-delay" value="0" min="0" placeholder="0 = Instantly">
+                    </div>
+                  </div>
+
+                  <!-- Custom styling overrides -->
+                  <div class="customizer-subheading">🎨 Theme Colors Custom Override</div>
+                  <div class="color-picker-grid">
+                    <div class="color-picker-item">
+                      <label for="col-primary">Primary</label>
+                      <input type="color" id="col-primary" value="#6366f1">
+                    </div>
+                    <div class="color-picker-item">
+                      <label for="col-secondary">Secondary</label>
+                      <input type="color" id="col-secondary" value="#f43f5e">
+                    </div>
+                    <div class="color-picker-item">
+                      <label for="col-bg">Background</label>
+                      <input type="color" id="col-bg" value="#ffffff">
+                    </div>
+                    <div class="color-picker-item">
+                      <label for="col-text">Text Color</label>
+                      <input type="color" id="col-text" value="#1f2937">
+                    </div>
+                  </div>
+
+                  <!-- Display Rules & Triggers -->
+                  <div class="customizer-subheading">⚙️ Display Rules & Interactive Trigger</div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="cust-trigger">Show Trigger</label>
+                      <select id="cust-trigger">
+                        <option value="immediate">Immediate (Page Load)</option>
+                        <option value="scroll">Scroll Percentage</option>
+                        <option value="inactivity">User Inactivity</option>
+                        <option value="exit-intent">Exit Intent Detection</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="cust-trigger-val">Trigger Value (e.g. 30 for Scroll)</label>
+                      <input type="text" id="cust-trigger-val" value="30">
+                    </div>
+                  </div>
+
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="cust-frequency">Display Frequency Limit</label>
+                      <select id="cust-frequency">
+                        <option value="always">Always Show (Debugging)</option>
+                        <option value="once-session">Once Per Session</option>
+                        <option value="once-user">Once Per User</option>
+                        <option value="every-x-days">Every X Days</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="cust-frequency-days">Frequency Days Interval</label>
+                      <input type="number" id="cust-frequency-days" value="1" min="1">
+                    </div>
+                  </div>
+
+                  <div style="margin-top: 24px; display: flex; gap: 12px;">
+                    <button type="submit" class="btn btn-primary" style="flex-grow: 1;">
+                      🚀 Launch Configured Popup
+                    </button>
+                    <button type="button" id="reset-customizer-btn" class="btn btn-secondary">
+                      Reset Fields
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Live visual state details -->
+              <div class="customizer-preview-card">
+                <h3>👀 Live Config Schema Preview</h3>
+                <pre class="json-code-box"><code id="config-live-json">{}</code></pre>
+                <div class="sandbox-hints">
+                  <h4>💡 Pro-Tips for custom testing:</h4>
+                  <ul>
+                    <li>Set <strong>Close Button Delay</strong> to 3s to hide the "X" and test the fade-in timer lock.</li>
+                    <li>Toggle <strong>Auto Close</strong> to 10s to see the timer progress bar drain at the bottom.</li>
+                    <li>Hovering over active popups pauses both countdowns and auto-close countdown bars automatically!</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. JSON CONFIG EDITOR VIEW -->
+          <section id="view-json-editor" class="tab-panel">
+            <p class="section-intro">Paste or modify raw JSON below. The engine loads layouts dynamically based on this data model.</p>
+            <div class="json-editor-container">
+              <div class="editor-textarea-wrap">
+                <textarea id="raw-json-textarea" spellcheck="false"></textarea>
+                <div id="json-error-msg" class="json-error"></div>
+              </div>
+              <div class="editor-actions">
+                <button id="apply-json-btn" class="btn btn-primary">⚡ Apply & Trigger Popup</button>
+                <button id="format-json-btn" class="btn btn-secondary">📐 Format JSON</button>
+                <div style="flex-grow: 1;"></div>
+                <select id="preset-json-select">
+                  <option value="">-- Load a preset JSON --</option>
+                  <option value="minimal-bar">Announcement Bar Code</option>
+                  <option value="coupon-center">Coupon Code Dialog Code</option>
+                  <option value="urgency-timer">Urgency Stock Code</option>
+                  <option value="social-proof-toast">Social Proof Code</option>
+                  <option value="newsletter-modal">Newsletter Code</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. A/B SPLIT TESTING VIEW -->
+          <section id="view-ab-testing" class="tab-panel">
+            <p class="section-intro">Configure variants, assign weighted distributions, and verify CTR conversion performance for split test campaigns.</p>
+            
+            <div class="ab-testing-grid">
+              <div class="ab-config-card">
+                <h3>🧪 Set Up Split Experiment</h3>
+                <form id="ab-test-form">
+                  <div class="form-group">
+                    <label for="ab-exp-id">Experiment ID</label>
+                    <input type="text" id="ab-exp-id" value="header-sale-2026">
+                  </div>
+
+                  <div class="ab-variant-setup-row">
+                    <div class="variant-panel">
+                      <h4>🔴 Variant A</h4>
+                      <div class="form-group">
+                        <label for="ab-vA-theme">Theme</label>
+                        <select id="ab-vA-theme">
+                          <option value="modern">Modern (Purple)</option>
+                          <option value="neon">Neon (Glowing Pink)</option>
+                          <option value="dark">Dark (Midnight)</option>
+                        </select>
+                      </div>
+                      <div class="form-group">
+                        <label for="ab-vA-title">Headline</label>
+                        <input type="text" id="ab-vA-title" value="Claim 15% Off Today!">
+                      </div>
+                      <div class="form-group">
+                        <label for="ab-vA-weight">Distribution Weight</label>
+                        <input type="number" id="ab-vA-weight" value="50" min="1" max="100">
+                      </div>
+                    </div>
+
+                    <div class="variant-panel">
+                      <h4>🔵 Variant B</h4>
+                      <div class="form-group">
+                        <label for="ab-vB-theme">Theme</label>
+                        <select id="ab-vB-theme">
+                          <option value="luxury">Luxury (Gold)</option>
+                          <option value="black-friday">Black Friday (Yellow)</option>
+                          <option value="glassmorphism">Glassmorphic (Blur)</option>
+                        </select>
+                      </div>
+                      <div class="form-group">
+                        <label for="ab-vB-title">Headline</label>
+                        <input type="text" id="ab-vB-title" value="Unlock Your Free $20 Credit!">
+                      </div>
+                      <div class="form-group">
+                        <label for="ab-vB-weight">Distribution Weight</label>
+                        <input type="number" id="ab-vB-weight" value="50" min="1" max="100">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary" style="flex-grow: 1;">
+                      🧪 Launch A/B Test Campaign
+                    </button>
+                    <button type="button" id="clear-ab-cache-btn" class="btn btn-secondary">
+                      🔄 Reset User Assignment Cache
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="ab-results-card">
+                <h3>📊 Split Experiment Performance</h3>
+                <div class="ab-table-wrapper">
+                  <table class="ab-results-table">
+                    <thead>
+                      <tr>
+                        <th>Variant</th>
+                        <th>Impressions</th>
+                        <th>Conversions</th>
+                        <th>CR%</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ab-results-body">
+                      <tr>
+                        <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 20px;">No active split test recorded yet. Launch above, trigger it, and reload to track.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="sandbox-hints" style="margin-top: 16px;">
+                  <p><strong>💡 A/B Testing Rule:</strong> The engine records variant choices in `localStorage` so a user always gets shown the exact same experience on recurring triggers unless they reset the variant cache.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. DOCUMENTATION VIEW -->
+          <section id="view-documentation" class="tab-panel">
+            <div class="docs-container">
+              <h3>📖 Developer Component API Guide</h3>
+              <p>The library is written in Vanilla TypeScript and compiles to a single minified bundle. It features zero dependencies and operates directly on standard DOM objects.</p>
+              
+              <h4>Initialization & Engine Hook</h4>
+              <pre class="json-code-box"><code>import { PopupEngine } from './library/PopupEngine';
+
+const engine = new PopupEngine();
+
+// Register popup with targeting & trigger guidelines
+engine.registerPopup({
+  id: 'promo-announcement-bar',
+  type: 'bar',
+  title: 'Spring Special Sale is Live!',
+  trigger: 'scroll',
+  triggerValue: 30, // Show once they scroll 30%
+  frequency: 'once-session'
+});</code></pre>
+
+              <h4>Complete API Methods</h4>
+              <table class="api-table">
+                <thead>
+                  <tr>
+                    <th>Method Signature</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>showPopup(config: PopupConfig)</code></td>
+                    <td>Bypasses queue/triggers and displays specified configuration immediately.</td>
+                  </tr>
+                  <tr>
+                    <td><code>hidePopup()</code></td>
+                    <td>Closes current popup with standard fade/exit animation, showing queued elements.</td>
+                  </tr>
+                  <tr>
+                    <td><code>queuePopup(config: PopupConfig)</code></td>
+                    <td>Enqueues popup to wait until current active promotions are closed.</td>
+                  </tr>
+                  <tr>
+                    <td><code>updatePopup(config: PopupConfig)</code></td>
+                    <td>Updates current visual layout attributes in place if already showing.</td>
+                  </tr>
+                  <tr>
+                    <td><code>destroyPopup()</code></td>
+                    <td>Tears down listeners, clears active timeouts, and shuts down overlays.</td>
+                  </tr>
+                  <tr>
+                    <td><code>pauseTimer()</code> / <code>resumeTimer()</code></td>
+                    <td>Pauses or resumes countdown ticks and auto-dismiss timing routines.</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <h4>Trigger Attributes Configurations</h4>
+              <table class="api-table">
+                <thead>
+                  <tr>
+                    <th>Trigger Spec</th>
+                    <th>Value Format</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>immediate</code></td>
+                    <td>N/A</td>
+                    <td>Displays immediately on page load, respecting autoShowDelay.</td>
+                  </tr>
+                  <tr>
+                    <td><code>scroll</code></td>
+                    <td><code>number</code> (e.g. 30)</td>
+                    <td>Fires once scroll percentage down the document is reached.</td>
+                  </tr>
+                  <tr>
+                    <td><code>inactivity</code></td>
+                    <td><code>number</code> (e.g. 5)</td>
+                    <td>Fires after keyboard/mouse movements pause for X seconds.</td>
+                  </tr>
+                  <tr>
+                    <td><code>exit-intent</code></td>
+                    <td>N/A</td>
+                    <td>Fires as pointer approaches the top of window frame (leaves page).</td>
+                  </tr>
+                  <tr>
+                    <td><code>click</code></td>
+                    <td><code>string</code> (e.g. '.btn-trigger')</td>
+                    <td>Fires when any selector matching class/id is clicked.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- Sliding Shell/System Logs Console -->
+      <div id="system-console" class="system-console">
+        <div class="console-header">
+          <h3>🐚 System Runtime Console Logs</h3>
+          <div class="console-actions">
+            <button id="clear-logs-btn">Clear Logs</button>
+            <button id="close-console-btn">&times;</button>
+          </div>
+        </div>
+        <div class="console-logs-list" id="console-logs-list">
+          <div class="log-item system">[System] Engine initialized. Sandbox listening for actions...</div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
