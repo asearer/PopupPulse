@@ -228,6 +228,21 @@ document.getElementById('sim-scroll-30')?.addEventListener('click', () => {
   window.dispatchEvent(event);
 });
 
+document.getElementById('sim-scroll-up')?.addEventListener('click', () => {
+  logSystem('[Sandbox] Simulating scroll up event...', 'trigger');
+  // First mock scroll down to 300px
+  Object.defineProperty(window, 'scrollY', { value: 300, writable: true });
+  Object.defineProperty(document.documentElement, 'scrollTop', { value: 300, writable: true });
+  window.dispatchEvent(new Event('scroll'));
+  
+  // Then scroll up to 100px after 200ms
+  setTimeout(() => {
+    Object.defineProperty(window, 'scrollY', { value: 100, writable: true });
+    Object.defineProperty(document.documentElement, 'scrollTop', { value: 100, writable: true });
+    window.dispatchEvent(new Event('scroll'));
+  }, 200);
+});
+
 document.getElementById('sim-inactivity-5')?.addEventListener('click', () => {
   logSystem('[Sandbox] Simulating 5 seconds inactivity timeout...', 'trigger');
   // For inactivity, we wait 5 seconds without firing movements.
@@ -373,6 +388,39 @@ const customizerInputs = {
 Object.values(customizerInputs).forEach(input => {
   input?.addEventListener('change', syncCustomizerJSONPreview);
   input?.addEventListener('input', syncCustomizerJSONPreview);
+});
+
+customizerInputs.trigger?.addEventListener('change', () => {
+  const triggerVal = customizerInputs.trigger.value;
+  const label = document.querySelector('label[for="cust-trigger-val"]');
+  if (label) {
+    switch (triggerVal) {
+      case 'immediate':
+        label.textContent = 'Trigger Value (Not Used)';
+        customizerInputs.triggerVal.value = '0';
+        break;
+      case 'scroll':
+        label.textContent = 'Trigger Value (Scroll Depth % - e.g. 30)';
+        customizerInputs.triggerVal.value = '30';
+        break;
+      case 'scroll-up':
+        label.textContent = 'Trigger Value (Min Scroll down in px - e.g. 150)';
+        customizerInputs.triggerVal.value = '150';
+        break;
+      case 'inactivity':
+        label.textContent = 'Trigger Value (Inactivity Delay in seconds - e.g. 5)';
+        customizerInputs.triggerVal.value = '5';
+        break;
+      case 'exit-intent':
+        label.textContent = 'Trigger Value (Not Used)';
+        customizerInputs.triggerVal.value = '0';
+        break;
+      case 'click':
+        label.textContent = 'Trigger Value (Selector - e.g. .btn-trigger)';
+        customizerInputs.triggerVal.value = '.trigger-popup-btn';
+        break;
+    }
+  }
 });
 
 function getCustomizerConfig(): PopupConfig {

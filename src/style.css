@@ -74,7 +74,8 @@ body {
   font-size: 28px;
   background: linear-gradient(135deg, #60a5fa, #2563eb);
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
 }
 
 .brand-details h1 {
@@ -695,6 +696,7 @@ body {
 
 .color-picker-item input[type="color"] {
   -webkit-appearance: none;
+  appearance: none;
   border: none;
   width: 36px;
   height: 36px;
@@ -990,6 +992,7 @@ body {
   right: 0;
   bottom: 0;
   background-color: rgba(15, 23, 42, 0.6);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   display: flex;
   justify-content: center;
