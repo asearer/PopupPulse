@@ -169,6 +169,34 @@
                 </div>
               </div>
             </div>
+
+            <!-- Variant analytics card list -->
+            <div class="dashboard-chart-card" style="margin-top: 24px; max-width: 100%;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h3 style="margin: 0;">🧪 Active Campaigns & A/B Variants Performance</h3>
+                <button id="reset-analytics-btn" class="btn btn-secondary sim-danger" style="padding: 6px 12px; font-size: 12px;">
+                  🗑️ Reset All Analytics
+                </button>
+              </div>
+              <div class="ab-table-wrapper" style="margin-top: 0;">
+                <table class="ab-results-table">
+                  <thead>
+                    <tr>
+                      <th>Campaign/Variant ID</th>
+                      <th>Impressions</th>
+                      <th>Conversions</th>
+                      <th>CTR%</th>
+                      <th>CR%</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-campaigns-body">
+                    <tr>
+                      <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 16px;">No analytics recorded yet.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
             
             <!-- Quick actions demo links -->
             <div class="quick-test-section">
@@ -406,6 +434,7 @@
                       <select id="cust-trigger">
                         <option value="immediate">Immediate (Page Load)</option>
                         <option value="scroll">Scroll Percentage</option>
+                        <option value="scroll-up">Scroll Up Intent</option>
                         <option value="inactivity">User Inactivity</option>
                         <option value="exit-intent">Exit Intent Detection</option>
                       </select>
@@ -432,6 +461,27 @@
                     </div>
                   </div>
 
+                  <!-- Advanced Targeting Rules -->
+                  <div class="customizer-subheading">🛡️ Advanced Targeting Rules</div>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="cust-target-device">Device Targeting</label>
+                      <select id="cust-target-device">
+                        <option value="all">All Devices</option>
+                        <option value="desktop">Desktop Only</option>
+                        <option value="mobile">Mobile Only</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="cust-target-referrer">Referrer Pattern Match</label>
+                      <input type="text" id="cust-target-referrer" placeholder="e.g. google.com">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="cust-target-utm">UTM Parameters Match (e.g. utm_source=newsletter)</label>
+                    <input type="text" id="cust-target-utm" placeholder="e.g. utm_source=newsletter">
+                  </div>
+
                   <div style="margin-top: 24px; display: flex; gap: 12px;">
                     <button type="submit" class="btn btn-primary" style="flex-grow: 1;">
                       🚀 Launch Configured Popup
@@ -447,6 +497,14 @@
               <div class="customizer-preview-card">
                 <h3>👀 Live Config Schema Preview</h3>
                 <pre class="json-code-box"><code id="config-live-json">{}</code></pre>
+                <div class="customizer-actions" style="margin-top: 16px; display: flex; gap: 12px; margin-bottom: 24px;">
+                  <button id="btn-export-config" class="btn btn-secondary" style="flex-grow: 1; padding: 10px 14px;">
+                    💾 Export JSON
+                  </button>
+                  <button id="btn-generate-embed" class="btn btn-secondary" style="flex-grow: 1; padding: 10px 14px;">
+                    🔗 Embed Code
+                  </button>
+                </div>
                 <div class="sandbox-hints">
                   <h4>💡 Pro-Tips for custom testing:</h4>
                   <ul>
@@ -673,6 +731,24 @@ engine.registerPopup({
           </section>
         </div>
       </main>
+
+    <!-- Embed Code Modal Dialog -->
+    <div id="embed-code-modal" class="premium-dialog-overlay" style="display: none;">
+      <div class="premium-dialog-card">
+        <div class="premium-dialog-header">
+          <h3>🔗 Integrate PopupPulse Embed Code</h3>
+          <button id="close-embed-modal" class="premium-dialog-close">&times;</button>
+        </div>
+        <div class="premium-dialog-body">
+          <p>Copy the code block below and insert it into your website's HTML body to load this configured promotion instantly.</p>
+          <div class="code-box-wrap">
+            <textarea id="embed-code-textarea" readonly style="width: 100%; height: 160px; font-family: monospace; background: var(--bg-dark); color: var(--text-highlight); border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-bottom: 12px; resize: none;"></textarea>
+            <button id="copy-embed-btn" class="btn btn-primary" style="width: 100%;">📋 Copy Code Snippet</button>
+          </div>
+          <div id="copy-success-msg" class="success-label" style="display: none; color: #10b981; font-weight: 500; text-align: center; margin-top: 8px;">Copied to clipboard!</div>
+        </div>
+      </div>
+    </div>
 
       <!-- Sliding Shell/System Logs Console -->
       <div id="system-console" class="system-console">

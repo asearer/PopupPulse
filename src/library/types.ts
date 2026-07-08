@@ -45,7 +45,8 @@ export type PopupTrigger =
   | 'scroll'
   | 'inactivity'
   | 'exit-intent'
-  | 'click';
+  | 'click'
+  | 'scroll-up';
 
 export type PopupPosition =
   | 'top'
@@ -100,6 +101,9 @@ export interface TargetingRules {
   roles?: string[];
   pagePath?: string | RegExp;
   customCheck?: () => boolean;
+  device?: 'all' | 'mobile' | 'desktop';
+  referrer?: string;
+  utm?: Record<string, string>;
 }
 
 export interface PopupColors {

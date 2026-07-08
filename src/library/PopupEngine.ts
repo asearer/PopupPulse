@@ -144,6 +144,31 @@ export class PopupEngine {
         this.triggerCleanupFns.push(() => document.removeEventListener('click', onClick));
         break;
       }
+
+      case 'scroll-up': {
+        let lastScrollTop = window.scrollY || document.documentElement.scrollTop;
+        let maxScrollTop = lastScrollTop;
+        const minScrollDownThreshold = typeof config.triggerValue === 'number' ? config.triggerValue : 150;
+        
+        const onScrollUp = () => {
+          const currentScrollTop = window.scrollY || document.documentElement.scrollTop;
+          
+          if (currentScrollTop > maxScrollTop) {
+            maxScrollTop = currentScrollTop;
+          }
+          
+          if (maxScrollTop >= minScrollDownThreshold && currentScrollTop < maxScrollTop - 30) {
+            window.removeEventListener('scroll', onScrollUp);
+            setTimeout(triggerFn, autoShowDelay);
+          }
+          
+          lastScrollTop = currentScrollTop;
+        };
+        
+        window.addEventListener('scroll', onScrollUp);
+        this.triggerCleanupFns.push(() => window.removeEventListener('scroll', onScrollUp));
+        break;
+      }
     }
   }
 
@@ -337,11 +362,53 @@ export class PopupEngine {
     }
 
     if (t.pagePath) {
-      const path = window.location.pathname;
+      const path = typeof window !== 'undefined' ? window.location.pathname : '';
       if (t.pagePath instanceof RegExp) {
         if (!t.pagePath.test(path)) return false;
       } else {
         if (path !== t.pagePath) return false;
+      }
+    }
+
+    // Device targeting checks
+    if (t.device && t.device !== 'all') {
+      const isMobile = (typeof window !== 'undefined' && window.innerWidth <= 768) || 
+        (typeof navigator !== 'undefined' && /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent));
+      
+      if (t.device === 'mobile' && !isMobile) return false;
+      if (t.device === 'desktop' && isMobile) return false;
+    }
+
+    // Referrer targeting checks
+    if (t.referrer) {
+      const ref = typeof document !== 'undefined' ? document.referrer : '';
+      try {
+        if (t.referrer.startsWith('/') && t.referrer.endsWith('/')) {
+          const regex = new RegExp(t.referrer.slice(1, -1), 'i');
+          if (!regex.test(ref)) return false;
+        } else {
+          if (!ref.toLowerCase().includes(t.referrer.toLowerCase())) return false;
+        }
+      } catch {
+        if (!ref.toLowerCase().includes(t.referrer.toLowerCase())) return false;
+      }
+    }
+
+    // UTM query parameter checks
+    if (t.utm && Object.keys(t.utm).length > 0) {
+      const searchParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+      for (const [key, expectedVal] of Object.entries(t.utm)) {
+        const actualVal = searchParams.get(key) || '';
+        if (expectedVal.startsWith('/') && expectedVal.endsWith('/')) {
+          try {
+            const regex = new RegExp(expectedVal.slice(1, -1), 'i');
+            if (!regex.test(actualVal)) return false;
+          } catch {
+            if (actualVal.toLowerCase() !== expectedVal.toLowerCase()) return false;
+          }
+        } else {
+          if (actualVal.toLowerCase() !== expectedVal.toLowerCase()) return false;
+        }
       }
     }
 

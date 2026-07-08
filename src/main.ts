@@ -361,7 +361,12 @@ const customizerInputs = {
   colPrimary: document.getElementById('col-primary') as HTMLInputElement,
   colSecondary: document.getElementById('col-secondary') as HTMLInputElement,
   colBg: document.getElementById('col-bg') as HTMLInputElement,
-  colText: document.getElementById('col-text') as HTMLInputElement
+  colText: document.getElementById('col-text') as HTMLInputElement,
+
+  // New targeting inputs
+  targetDevice: document.getElementById('cust-target-device') as HTMLSelectElement,
+  targetReferrer: document.getElementById('cust-target-referrer') as HTMLInputElement,
+  targetUtm: document.getElementById('cust-target-utm') as HTMLInputElement
 };
 
 // Auto update json preview on field changes
@@ -386,7 +391,7 @@ function getCustomizerConfig(): PopupConfig {
     autoCloseDelay: parseInt(c.autoClose.value, 10) || undefined,
     closeButtonDelay: parseInt(c.closeDelay.value, 10) || undefined,
     trigger: c.trigger.value as any,
-    triggerValue: c.trigger.value === 'scroll' || c.trigger.value === 'inactivity' 
+    triggerValue: c.trigger.value === 'scroll' || c.trigger.value === 'inactivity' || c.trigger.value === 'scroll-up'
       ? parseInt(c.triggerVal.value, 10) || undefined 
       : c.triggerVal.value || undefined,
     frequency: c.frequency.value as any,
@@ -399,6 +404,33 @@ function getCustomizerConfig(): PopupConfig {
       text: c.colText.value
     }
   };
+
+  // Construct advanced targeting rules
+  const targeting: any = {};
+  if (c.targetDevice.value && c.targetDevice.value !== 'all') {
+    targeting.device = c.targetDevice.value;
+  }
+  if (c.targetReferrer.value.trim()) {
+    targeting.referrer = c.targetReferrer.value.trim();
+  }
+  
+  let utmRecord: Record<string, string> | undefined = undefined;
+  const utmStr = c.targetUtm.value.trim();
+  if (utmStr) {
+    utmRecord = {};
+    const pairs = utmStr.split('&');
+    pairs.forEach(pair => {
+      const parts = pair.split('=');
+      if (parts.length === 2) {
+        utmRecord![parts[0].trim()] = parts[1].trim();
+      }
+    });
+    targeting.utm = utmRecord;
+  }
+
+  if (Object.keys(targeting).length > 0) {
+    config.targeting = targeting;
+  }
 
   // Add sub-objects based on templates
   if (config.type === 'coupon') {
@@ -461,6 +493,21 @@ function loadConfigIntoCustomizer(config: PopupConfig) {
   if (config.colors?.secondary) c.colSecondary.value = config.colors.secondary;
   if (config.colors?.background) c.colBg.value = config.colors.background;
   if (config.colors?.text) c.colText.value = config.colors.text;
+
+  // Load new targeting values
+  if (config.targeting?.device) {
+    c.targetDevice.value = config.targeting.device;
+  } else {
+    c.targetDevice.value = 'all';
+  }
+  c.targetReferrer.value = config.targeting?.referrer || '';
+  if (config.targeting?.utm) {
+    c.targetUtm.value = Object.entries(config.targeting.utm)
+      .map(([k, v]) => `${k}=${v}`)
+      .join('&');
+  } else {
+    c.targetUtm.value = '';
+  }
 
   syncCustomizerJSONPreview();
 }
@@ -663,6 +710,58 @@ function updateABResultsTable() {
 
 
 // --- ANALYTICS DASHBOARD CARD LOADER ---
+function updateDashboardCampaignsTable() {
+  const body = document.getElementById('dashboard-campaigns-body');
+  if (!body) return;
+
+  const events = Analytics.getAllEvents();
+  if (events.length === 0) {
+    body.innerHTML = `
+      <tr>
+        <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 16px;">No analytics recorded yet.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  // Group events by campaignId/popupId and variantName (if A/B test)
+  const campaigns: Record<string, { views: number; clicks: number; converts: number }> = {};
+  
+  events.forEach(evt => {
+    const key = evt.variantName ? `${evt.popupId} (${evt.variantName})` : evt.popupId;
+    if (!campaigns[key]) {
+      campaigns[key] = { views: 0, clicks: 0, converts: 0 };
+    }
+    
+    if (evt.type === 'view') {
+      campaigns[key].views++;
+    } else if (evt.type === 'click_cta' || evt.type === 'click_secondary') {
+      campaigns[key].clicks++;
+    } else if (evt.type === 'convert') {
+      campaigns[key].converts++;
+    }
+  });
+
+  let html = '';
+  Object.keys(campaigns).forEach(key => {
+    const data = campaigns[key];
+    const ctr = data.views > 0 ? (data.clicks / data.views) * 100 : 0;
+    const cr = data.views > 0 ? (data.converts / data.views) * 100 : 0;
+    
+    html += `
+      <tr>
+        <td style="font-weight: 600; color: var(--text-highlight);">${key}</td>
+        <td>${data.views}</td>
+        <td>${data.converts}</td>
+        <td style="color: var(--secondary); font-weight: 600;">${ctr.toFixed(1)}%</td>
+        <td style="color: var(--accent); font-weight: 700;">${cr.toFixed(1)}%</td>
+      </tr>
+    `;
+  });
+
+  body.innerHTML = html;
+}
+
 function updateAnalyticsDashboard() {
   const summaries = Analytics.getSummary();
   
@@ -734,6 +833,7 @@ function updateAnalyticsDashboard() {
   }
 
   updateQueueDisplay();
+  updateDashboardCampaignsTable();
 }
 
 function updateQueueDisplay() {
@@ -782,6 +882,95 @@ clearLogsBtn?.addEventListener('click', () => {
   if (logList) {
     logList.innerHTML = `<div class="log-item system">[System] Logs cleared. Console ready.</div>`;
   }
+});
+
+// --- EXPORT CONFIG TO JSON FILE ---
+document.getElementById('btn-export-config')?.addEventListener('click', () => {
+  const config = getCustomizerConfig();
+  const filename = `popuppulse-config-${config.id || 'popup'}.json`;
+  const jsonStr = JSON.stringify(config, null, 2);
+  
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  
+  logSystem(`[Customizer] Exported configuration JSON file: ${filename}`, 'system');
+});
+
+// --- GENERATE & TOGGLE EMBED MODAL ---
+document.getElementById('btn-generate-embed')?.addEventListener('click', () => {
+  const config = getCustomizerConfig();
+  
+  const embedCode = `<!-- PopupPulse Stylesheet & Core Bundle -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/popuppulse@1.0.0/dist/assets/index.css">
+<script type="module">
+  import { PopupEngine } from 'https://cdn.jsdelivr.net/npm/popuppulse@1.0.0/dist/assets/index.js';
+
+  const engine = new PopupEngine();
+  engine.registerPopup(${JSON.stringify(config, null, 4)});
+</script>`;
+
+  const textarea = document.getElementById('embed-code-textarea') as HTMLTextAreaElement;
+  if (textarea) {
+    textarea.value = embedCode;
+  }
+  
+  const modal = document.getElementById('embed-code-modal');
+  if (modal) {
+    modal.style.display = 'flex';
+  }
+});
+
+document.getElementById('close-embed-modal')?.addEventListener('click', () => {
+  const modal = document.getElementById('embed-code-modal');
+  if (modal) {
+    modal.style.display = 'none';
+  }
+  const msg = document.getElementById('copy-success-msg');
+  if (msg) msg.style.display = 'none';
+});
+
+document.getElementById('embed-code-modal')?.addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) {
+    const modal = document.getElementById('embed-code-modal');
+    if (modal) {
+      modal.style.display = 'none';
+    }
+    const msg = document.getElementById('copy-success-msg');
+    if (msg) msg.style.display = 'none';
+  }
+});
+
+document.getElementById('copy-embed-btn')?.addEventListener('click', () => {
+  const textarea = document.getElementById('embed-code-textarea') as HTMLTextAreaElement;
+  if (textarea) {
+    textarea.select();
+    navigator.clipboard.writeText(textarea.value).then(() => {
+      const msg = document.getElementById('copy-success-msg');
+      if (msg) {
+        msg.style.display = 'block';
+        setTimeout(() => {
+          msg.style.display = 'none';
+        }, 2000);
+      }
+    }).catch(err => {
+      console.error("Failed to copy embed code: ", err);
+    });
+  }
+});
+
+// --- RESET ALL ANALYTICS ---
+document.getElementById('reset-analytics-btn')?.addEventListener('click', () => {
+  Analytics.clearEvents();
+  logSystem('[Analytics] Cleared all recorded events from local storage.', 'analytics');
+  updateAnalyticsDashboard();
+  updateABResultsTable();
 });
 
 // Load default customizer values
