@@ -8,7 +8,9 @@ export type PopupType =
   | 'coupon'
   | 'newsletter'
   | 'urgency'
-  | 'social-proof';
+  | 'social-proof'
+  | 'cookie-consent'
+  | 'callback-lead';
 
 export type PopupTheme =
   | 'modern'
@@ -95,6 +97,21 @@ export interface TestimonialConfig {
   avatarUrl?: string;
 }
 
+export interface CallbackLeadConfig {
+  placeholderName?: string;
+  placeholderPhone?: string;
+  buttonText?: string;
+  successMessage?: string;
+  onSubmit?: (name: string, phone: string, service?: string) => Promise<boolean> | boolean;
+}
+
+export interface CookieConsentConfig {
+  policyUrl?: string;
+  buttonAcceptText?: string;
+  buttonDeclineText?: string;
+  onConsent?: (granted: boolean) => void;
+}
+
 export interface TargetingRules {
   loggedInOnly?: boolean;
   guestOnly?: boolean;
@@ -133,6 +150,8 @@ export interface PopupConfig {
   newsletter?: NewsletterConfig;
   socialProof?: SocialProofEvent;
   testimonial?: TestimonialConfig;
+  callbackLead?: CallbackLeadConfig;
+  cookieConsent?: CookieConsentConfig;
   
   // Scarcity & Marketing Features
   stockLimit?: number;

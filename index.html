@@ -217,85 +217,95 @@
 
           <!-- 2. TEMPLATES VIEW -->
           <section id="view-templates" class="tab-panel">
-            <p class="section-intro">Select a marketing template to load its layout and configuration directly. You can test each design instantly.</p>
+            <p class="section-intro">Select your industry filter to show conversion-optimized marketing presets. Configure or launch them instantly.</p>
+            
+            <div class="industry-filters" style="display: flex; gap: 12px; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+              <button class="filter-tab active" data-filter="all" style="background: var(--primary-glow); border: 1px solid var(--primary); color: var(--primary); padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; outline: none;">🌐 All Presets</button>
+              <button class="filter-tab" data-filter="ecommerce" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; outline: none;">🛒 E-Commerce</button>
+              <button class="filter-tab" data-filter="saas" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; outline: none;">💻 SaaS & Startups</button>
+              <button class="filter-tab" data-filter="agency" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; outline: none;">🛠️ Local Services</button>
+              <button class="filter-tab" data-filter="compliance" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; outline: none;">🛡️ Compliance</button>
+            </div>
+
             <div class="templates-grid">
-              <!-- Template Card 1 -->
-              <div class="template-card" data-template="bar">
-                <div class="template-icon">📢</div>
-                <h3>1. Minimal Announcement Bar</h3>
-                <p>Top fixed-height banner. Perfect for site-wide discount codes, shipping notifications, and urgent CTAs.</p>
-                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
-              </div>
-
-              <!-- Template Card 2 -->
-              <div class="template-card" data-template="modal">
-                <div class="template-icon">🔳</div>
-                <h3>2. Centered Modal Offer</h3>
-                <p>High-conversion centered lightbox modal. Embeds headlines, discount badges, descriptions, and countdowns.</p>
-                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
-              </div>
-
-              <!-- Template Card 3 -->
-              <div class="template-card" data-template="toast">
-                <div class="template-icon">🔔</div>
-                <h3>3. Bottom Right Toast</h3>
-                <p>Small, non-intrusive floating toast. Slides up on bottom right to notify about notices, feature launches, or shipping.</p>
-                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
-              </div>
-
-              <!-- Template Card 4 -->
-              <div class="template-card" data-template="sidebar">
-                <div class="template-icon">➡️</div>
-                <h3>4. Slide-In Sidebar</h3>
-                <p>Slides in from the right edge, taking full height. Excellent for benefit lists, interactive signup guides, or cart reminders.</p>
-                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
-              </div>
-
-              <!-- Template Card 5 -->
-              <div class="template-card" data-template="fullscreen">
-                <div class="template-icon">📺</div>
-                <h3>5. Fullscreen Promotion</h3>
-                <p>Full screen dark overlay. High-impact design with large hero images, huge CTAs, and a countdown for ultimate urgency.</p>
-                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
-              </div>
-
-              <!-- Template Card 6 -->
-              <div class="template-card" data-template="card">
-                <div class="template-icon">🫧</div>
-                <h3>6. Floating Card</h3>
-                <p>Elegant card with modern glassmorphism blur and shadow. Drifts up with floating micro-animations.</p>
-                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
-              </div>
-
-              <!-- Template Card 7 -->
-              <div class="template-card" data-template="coupon">
-                <div class="template-icon">✂️</div>
-                <h3>7. Coupon Code Dialog</h3>
-                <p>Dashed-border coupon code block with a one-click copy button, animation success state, and scarcity count.</p>
-                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
-              </div>
-
-              <!-- Template Card 8 -->
-              <div class="template-card" data-template="newsletter">
-                <div class="template-icon">✉️</div>
-                <h3>8. Newsletter Subscription</h3>
-                <p>Includes an email validation input field, subscriber benefit lists, custom action, and inline success animation.</p>
-                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
-              </div>
-
-              <!-- Template Card 9 -->
-              <div class="template-card" data-template="urgency">
+              <!-- Preset 1: E-Commerce Urgency -->
+              <div class="template-card" data-template="urgency" data-industry="ecommerce">
                 <div class="template-icon">⏳</div>
-                <h3>9. Urgency Stock Popup</h3>
-                <p>Utilizes live ticking countdowns, low stock badges, animated pulsing bars, and attention-grabbing warning highlights.</p>
+                <h3>Urgency Scarcity Alert</h3>
+                <span class="badge badge-success" style="font-size: 9px; margin-bottom: 8px; display: inline-block;">E-Commerce</span>
+                <p>Urgent countdown timer with stock warning bar. Proven to decrease cart abandonment and speed up buying actions.</p>
                 <button class="btn btn-secondary load-template-btn">Configure & Show</button>
               </div>
 
-              <!-- Template Card 10 -->
-              <div class="template-card" data-template="social-proof">
+              <!-- Preset 2: E-Commerce Coupon -->
+              <div class="template-card" data-template="coupon" data-industry="ecommerce">
+                <div class="template-icon">✂️</div>
+                <h3>Discount Coupon Dialog</h3>
+                <span class="badge badge-success" style="font-size: 9px; margin-bottom: 8px; display: inline-block;">E-Commerce</span>
+                <p>Dashed-border coupon dialog with a one-click copy button, animation success state, and countdown timer.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Preset 3: E-Commerce Social Proof -->
+              <div class="template-card" data-template="social-proof" data-industry="ecommerce">
                 <div class="template-icon">👥</div>
-                <h3>10. Social Proof Notification</h3>
-                <p>Fades in briefly showing recent purchases. Features animated customer avatars to build immediate buyer trust.</p>
+                <h3>Recent Sales Proof</h3>
+                <span class="badge badge-success" style="font-size: 9px; margin-bottom: 8px; display: inline-block;">E-Commerce</span>
+                <p>Small non-intrusive notification displaying recent purchases with customer avatars to build buyer trust.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Preset 4: SaaS Announcement -->
+              <div class="template-card" data-template="bar" data-industry="saas">
+                <div class="template-icon">📢</div>
+                <h3>Product Announcement Bar</h3>
+                <span class="badge badge-info" style="font-size: 9px; margin-bottom: 8px; display: inline-block;">SaaS & Tech</span>
+                <p>Sleek header announcement banner for major feature updates, maintenance details, or product logs.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Preset 5: SaaS Newsletter Gate -->
+              <div class="template-card" data-template="newsletter" data-industry="saas">
+                <div class="template-icon">✉️</div>
+                <h3>Weekly Newsletter Gate</h3>
+                <span class="badge badge-info" style="font-size: 9px; margin-bottom: 8px; display: inline-block;">SaaS & Tech</span>
+                <p>Email subscription form with benefit checks, privacy statements, and instant subscription states.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Preset 6: SaaS Hero Modal -->
+              <div class="template-card" data-template="modal" data-industry="saas">
+                <div class="template-icon">🔳</div>
+                <h3>Core Upgrade Offer</h3>
+                <span class="badge badge-info" style="font-size: 9px; margin-bottom: 8px; display: inline-block;">SaaS & Tech</span>
+                <p>Centered promotion lightbox modal highlighting new platform tiers, user limits, or pricing savings.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Preset 7: Agency Callback Request -->
+              <div class="template-card" data-template="callback-lead" data-industry="agency">
+                <div class="template-icon">📞</div>
+                <h3>Lead Callback Request</h3>
+                <span class="badge" style="background-color: rgba(192, 132, 252, 0.1); color: #a855f7; font-size: 9px; margin-bottom: 8px; display: inline-block;">Local Services</span>
+                <p>Name and phone lead capture drawer. Enables local services (plumbers, dentists, consultants) to claim callbacks instantly.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Preset 8: Agency Off-Hours Contact -->
+              <div class="template-card" data-template="card" data-industry="agency">
+                <div class="template-icon">🫧</div>
+                <h3>Free Quote Floating Card</h3>
+                <span class="badge" style="background-color: rgba(192, 132, 252, 0.1); color: #a855f7; font-size: 9px; margin-bottom: 8px; display: inline-block;">Local Services</span>
+                <p>Minimal floating card offering free consultations with click-to-call direct phone linkages.</p>
+                <button class="btn btn-secondary load-template-btn">Configure & Show</button>
+              </div>
+
+              <!-- Preset 9: GDPR Consent Banner -->
+              <div class="template-card" data-template="cookie-consent" data-industry="compliance">
+                <div class="template-icon">🛡️</div>
+                <h3>GDPR Cookie Consent</h3>
+                <span class="badge" style="background-color: rgba(100, 116, 139, 0.1); color: #475569; font-size: 9px; margin-bottom: 8px; display: inline-block;">Compliance</span>
+                <p>Cookie settings selector modal with Accept/Decline choices, preventing display once choice is cached.</p>
                 <button class="btn btn-secondary load-template-btn">Configure & Show</button>
               </div>
             </div>
@@ -322,6 +332,8 @@
                         <option value="newsletter">Newsletter Form</option>
                         <option value="urgency">Urgency / Stock Indicator</option>
                         <option value="social-proof">Social Proof Toast</option>
+                        <option value="cookie-consent">GDPR Cookie Consent</option>
+                        <option value="callback-lead">Service Callback Lead Form</option>
                       </select>
                     </div>
 
@@ -539,6 +551,8 @@
                   <option value="urgency-timer">Urgency Stock Code</option>
                   <option value="social-proof-toast">Social Proof Code</option>
                   <option value="newsletter-modal">Newsletter Code</option>
+                  <option value="cookie-consent">GDPR Cookie Consent Code</option>
+                  <option value="callback-lead">Service Callback Lead Code</option>
                 </select>
               </div>
             </div>

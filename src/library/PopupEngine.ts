@@ -43,6 +43,14 @@ export class PopupEngine {
    * Register a new popup configuration with display rules & triggers
    */
   public registerPopup(config: PopupConfig) {
+    // GDPR Consent check: block if consent decision is already saved
+    if (config.type === 'cookie-consent') {
+      const savedConsent = localStorage.getItem('ep-cookie-consent');
+      if (savedConsent) {
+        console.log(`[PopupEngine] Blocked cookie-consent popup ${config.id} as preference is already cached: ${savedConsent}`);
+        return;
+      }
+    }
     // 1. Frequency check
     if (!this.checkFrequency(config)) {
       console.log(`[PopupEngine] Blocked popup ${config.id} due to frequency capping.`);

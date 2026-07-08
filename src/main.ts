@@ -146,6 +146,44 @@ const presets: Record<string, PopupConfig> = {
     animation: 'slide-up',
     position: 'bottom-right',
     dismissBehavior: 'none'
+  },
+  'cookie-consent': {
+    id: 'gdpr-cookie-consent',
+    type: 'cookie-consent',
+    theme: 'modern',
+    title: 'Cookie Preferences & Consent',
+    subtitle: 'We use cookies to improve your browsing experience, analyze site traffic, and personalize marketing.',
+    position: 'bottom-left',
+    frequency: 'always',
+    dismissBehavior: 'none',
+    cookieConsent: {
+      buttonAcceptText: 'Accept All',
+      buttonDeclineText: 'Decline',
+      onConsent: (granted) => {
+        console.log('[Preset Check] User consent choice: ', granted);
+      }
+    }
+  },
+  'callback-lead': {
+    id: 'callback-lead-request',
+    type: 'callback-lead',
+    theme: 'luxury',
+    title: 'Request a Free Callback',
+    subtitle: 'Enter your details and our agency support team will call you back within 10 minutes.',
+    position: 'right',
+    frequency: 'always',
+    dismissBehavior: 'all',
+    overlay: true,
+    callbackLead: {
+      placeholderName: 'Your Full Name',
+      placeholderPhone: 'Your Direct Phone',
+      buttonText: 'Request Call Now',
+      successMessage: 'Callback request submitted! We will call you shortly.',
+      onSubmit: (name, phone) => {
+        console.log(`[Preset Callback Form] Received callback lead - Name: ${name}, Phone: ${phone}`);
+        return new Promise((resolve) => setTimeout(() => resolve(true), 1000));
+      }
+    }
   }
 };
 
@@ -316,7 +354,7 @@ templateCards.forEach(card => {
       cta: { text: 'Get Started', url: 'https://example.com' },
       frequency: 'always',
       animation: 'scale',
-      position: type === 'bar' ? 'top' : (type === 'toast' || type === 'social-proof' ? 'bottom-right' : 'center')
+      position: type === 'bar' ? 'top' : (type === 'toast' || type === 'social-proof' || type === 'cookie-consent' ? 'bottom-right' : 'center')
     };
 
     // Enrich specific templates
@@ -338,6 +376,26 @@ templateCards.forEach(card => {
         avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100&q=80'
       };
       config.autoCloseDelay = 4;
+    } else if (type === 'cookie-consent') {
+      config.cookieConsent = {
+        buttonAcceptText: 'Accept All',
+        buttonDeclineText: 'Decline',
+        onConsent: (granted) => console.log('Cookie consent from gallery: ', granted)
+      };
+      config.position = 'bottom-left';
+    } else if (type === 'callback-lead') {
+      config.callbackLead = {
+        placeholderName: 'Your Full Name',
+        placeholderPhone: 'Your Phone Number',
+        buttonText: 'Request Call Now',
+        successMessage: 'Callback request submitted! We will call you shortly.',
+        onSubmit: (name, phone) => {
+          console.log(`Callback request from gallery: Name=${name}, Phone=${phone}`);
+          return true;
+        }
+      };
+      config.position = 'right';
+      config.overlay = true;
     }
 
     // Set customizer inputs to values
@@ -350,6 +408,37 @@ templateCards.forEach(card => {
     // Trigger Popup
     engine.showPopup(config);
     updateQueueDisplay();
+  });
+});
+
+// --- TEMPLATE GALLERY INDUSTRY TAB FILTERS ---
+const filterTabs = document.querySelectorAll('.filter-tab');
+filterTabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    // Remove active state from all tabs
+    filterTabs.forEach(t => {
+      (t as HTMLElement).style.background = 'transparent';
+      (t as HTMLElement).style.borderColor = 'var(--border-color)';
+      (t as HTMLElement).style.color = 'var(--text-muted)';
+      t.classList.remove('active');
+    });
+    
+    // Add active state to clicked tab
+    (tab as HTMLElement).style.background = 'var(--primary-glow)';
+    (tab as HTMLElement).style.borderColor = 'var(--primary)';
+    (tab as HTMLElement).style.color = 'var(--primary)';
+    tab.classList.add('active');
+    
+    const filter = tab.getAttribute('data-filter');
+    const cards = document.querySelectorAll('.template-card');
+    cards.forEach(card => {
+      const industry = card.getAttribute('data-industry');
+      if (filter === 'all' || industry === filter) {
+        (card as HTMLElement).style.display = 'block';
+      } else {
+        (card as HTMLElement).style.display = 'none';
+      }
+    });
   });
 });
 
@@ -499,10 +588,27 @@ function getCustomizerConfig(): PopupConfig {
       avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&h=100&q=80'
     };
     config.autoCloseDelay = 4;
+  } else if (config.type === 'cookie-consent') {
+    config.cookieConsent = {
+      buttonAcceptText: 'Accept All',
+      buttonDeclineText: 'Decline',
+      onConsent: (granted) => console.log('Cookie consented: ', granted)
+    };
+  } else if (config.type === 'callback-lead') {
+    config.callbackLead = {
+      placeholderName: 'Your Full Name',
+      placeholderPhone: 'Your Phone Number',
+      buttonText: 'Request Call Now',
+      successMessage: 'Callback request submitted! We will call you shortly.',
+      onSubmit: (name, phone) => {
+        console.log(`Callback request submitted: Name=${name}, Phone=${phone}`);
+        return true;
+      }
+    };
   }
 
   // Handle overlay defaults based on types
-  if (config.type === 'modal' || config.type === 'fullscreen' || config.type === 'coupon' || config.type === 'newsletter' || config.type === 'urgency') {
+  if (config.type === 'modal' || config.type === 'fullscreen' || config.type === 'coupon' || config.type === 'newsletter' || config.type === 'urgency' || config.type === 'callback-lead') {
     config.overlay = true;
   } else {
     config.overlay = false;

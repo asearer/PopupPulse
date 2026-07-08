@@ -274,4 +274,28 @@ describe('PopupPulse Core Library Tests', () => {
       expect(freshSelected.variantName).toBe('Variant B'); // Selects fresh weight
     });
   });
+
+  describe('GDPR & Callback Lead Features', () => {
+    it('should block cookie-consent popup if choice is already cached in localStorage', () => {
+      const config: PopupConfig = {
+        id: 'privacy-banner',
+        type: 'cookie-consent',
+        trigger: 'immediate'
+      };
+
+      const logSpy = vi.spyOn(console, 'log');
+
+      // Not consented yet
+      engine.registerPopup(config);
+      
+      // Consented
+      localStorage.setItem('ep-cookie-consent', 'accepted');
+      engine.registerPopup(config);
+
+      const blockedLogs = logSpy.mock.calls.filter(call => 
+        call[0] && call[0].includes('Blocked cookie-consent popup privacy-banner as preference is already cached')
+      );
+      expect(blockedLogs.length).toBe(1);
+    });
+  });
 });

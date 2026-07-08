@@ -107,7 +107,7 @@ export class PopupRenderer {
     }
 
     // Build the inner HTML based on template
-    this.buildHTML(container, config, timer, onCTA, onSecondary, onConversion);
+    this.buildHTML(container, config, timer, onClose, onCTA, onSecondary, onConversion);
 
     // Append to body
     wrapper.appendChild(container);
@@ -313,6 +313,7 @@ export class PopupRenderer {
     container: HTMLDivElement,
     config: PopupConfig,
     timer: PopupTimer,
+    onClose: () => void,
     onCTA: () => void,
     onSecondary: () => void,
     onConversion: (data?: any) => void
@@ -519,6 +520,58 @@ export class PopupRenderer {
         `;
         break;
 
+      case 'cookie-consent': {
+        const consent = config.cookieConsent || {};
+        innerContent = `
+          <div class="ep-cookie-content" style="padding: 8px;">
+            <h4 class="ep-title" id="ep-title-${config.id}">${config.title || 'Cookie Preferences & Consent'}</h4>
+            <p class="ep-subtitle" id="ep-subtitle-${config.id}" style="font-size: 12px; margin-bottom: 12px; line-height: 1.4;">${config.subtitle || 'We use cookies to improve your browsing experience, analyze site traffic, and personalize ad metrics.'}</p>
+            <div class="ep-cookie-options" style="display: flex; gap: 12px; margin-top: 12px; font-size: 11px; margin-bottom: 12px;">
+              <label style="display: flex; align-items: center; gap: 4px; color: var(--ep-text); cursor: pointer;">
+                <input type="checkbox" checked disabled style="accent-color: var(--ep-primary);"> Essential
+              </label>
+              <label style="display: flex; align-items: center; gap: 4px; color: var(--ep-text); cursor: pointer;">
+                <input type="checkbox" id="ep-cookie-opt-analytics" checked style="accent-color: var(--ep-primary);"> Analytics
+              </label>
+              <label style="display: flex; align-items: center; gap: 4px; color: var(--ep-text); cursor: pointer;">
+                <input type="checkbox" id="ep-cookie-opt-marketing" checked style="accent-color: var(--ep-primary);"> Marketing
+              </label>
+            </div>
+            <div class="ep-cookie-actions" style="display: flex; gap: 8px; margin-top: 12px; width: 100%;">
+              <button class="ep-btn ep-btn-primary ep-cookie-accept-all" style="flex: 1; font-size: 12px; padding: 8px 12px;">
+                ${consent.buttonAcceptText || 'Accept All'}
+              </button>
+              <button class="ep-btn ep-btn-secondary ep-cookie-decline" style="flex: 1; font-size: 12px; padding: 8px 12px;">
+                ${consent.buttonDeclineText || 'Decline'}
+              </button>
+            </div>
+          </div>
+        `;
+        break;
+      }
+
+      case 'callback-lead': {
+        const callbackLead = config.callbackLead || {};
+        innerContent = `
+          ${imageHTML}
+          ${badgeHTML}
+          <h3 class="ep-title" id="ep-title-${config.id}">${config.title || 'Request a Free Callback'}</h3>
+          <p class="ep-subtitle" id="ep-subtitle-${config.id}">${config.subtitle || 'Enter your details below and our team will call you back within 10 minutes.'}</p>
+          
+          <form class="ep-callback-form" style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px; width: 100%;">
+            <input type="text" required class="ep-callback-name-input" placeholder="${callbackLead.placeholderName || 'Your Full Name'}" style="width: 100%; padding: 10px 12px; border: 1px solid var(--ep-border, #ccc); border-radius: 6px; font-size: 13px;">
+            <input type="tel" required class="ep-callback-phone-input" placeholder="${callbackLead.placeholderPhone || 'Your Phone Number'}" style="width: 100%; padding: 10px 12px; border: 1px solid var(--ep-border, #ccc); border-radius: 6px; font-size: 13px;">
+            <button type="submit" class="ep-btn ep-btn-primary ep-callback-submit-btn" style="width: 100%; padding: 10px; font-size: 13px; font-weight: 600;">
+              ${callbackLead.buttonText || 'Request Call Now'}
+            </button>
+          </form>
+          <div class="ep-callback-success" style="display: none; color: var(--ep-accent, #10b981); font-weight: 600; font-size: 13px; text-align: center; margin-top: 12px;">
+            ${callbackLead.successMessage || 'Callback request submitted! We will call you shortly.'}
+          </div>
+        `;
+        break;
+      }
+
       case 'sidebar':
         innerContent = `
           ${imageHTML}
@@ -655,6 +708,72 @@ export class PopupRenderer {
         };
 
         runSubscribe();
+      });
+    }
+
+    // Cookie Consent actions
+    const acceptBtn = container.querySelector('.ep-cookie-accept-all') as HTMLElement;
+    if (acceptBtn) {
+      acceptBtn.addEventListener('click', () => {
+        localStorage.setItem('ep-cookie-consent', 'accepted');
+        if (config.cookieConsent?.onConsent) {
+          config.cookieConsent.onConsent(true);
+        }
+        onConversion({ consent: 'accepted' });
+        onClose();
+      });
+    }
+
+    const declineBtn = container.querySelector('.ep-cookie-decline') as HTMLElement;
+    if (declineBtn) {
+      declineBtn.addEventListener('click', () => {
+        localStorage.setItem('ep-cookie-consent', 'declined');
+        if (config.cookieConsent?.onConsent) {
+          config.cookieConsent.onConsent(false);
+        }
+        onClose();
+      });
+    }
+
+    // Callback form submit action
+    const callbackForm = container.querySelector('.ep-callback-form') as HTMLFormElement;
+    if (callbackForm) {
+      callbackForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = callbackForm.querySelector('.ep-callback-name-input') as HTMLInputElement;
+        const phoneInput = callbackForm.querySelector('.ep-callback-phone-input') as HTMLInputElement;
+        const submitBtn = callbackForm.querySelector('.ep-callback-submit-btn') as HTMLButtonElement;
+        const successEl = container.querySelector('.ep-callback-success') as HTMLElement;
+
+        const name = nameInput.value;
+        const phone = phoneInput.value;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+
+        const runSubmit = async () => {
+          let success = true;
+          if (config.callbackLead?.onSubmit) {
+            try {
+              success = await config.callbackLead.onSubmit(name, phone);
+            } catch {
+              success = false;
+            }
+          }
+          if (success) {
+            callbackForm.style.display = 'none';
+            if (successEl) {
+              successEl.style.display = 'block';
+            }
+            onConversion({ name, phone });
+          } else {
+            submitBtn.disabled = false;
+            submitBtn.textContent = config.callbackLead?.buttonText || 'Request Call Now';
+            alert('Something went wrong. Please try again.');
+          }
+        };
+
+        runSubmit();
       });
     }
 
